@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>All Users</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* --- SAME CSS YOU ALREADY HAVE --- */
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Inter',sans-serif;background:#f8faff;color:#1f2328;line-height:1.5;padding-top:80px}
+    header{position:fixed;top:0;left:0;width:100%;padding:16px 10%;background:#fff;border-bottom:1px solid #d8dee4;display:flex;align-items:center;z-index:10}
+    .logo-container{display:flex;align-items:center;gap:12px}
+    .logo-img{width:32px;height:32px;fill:#657EEF}
+    .logo-text{font-size:1.25rem;font-weight:600;color:#657EEF}
+    .nav-links{list-style:none;display:flex;gap:24px;margin-left:auto}
+    .nav-links a{text-decoration:none;color:#1f2328;font-weight:500;font-size:14px;padding:8px 0;position:relative}
+    .nav-links a:hover,.nav-links a.active{color:#657EEF}
+    .nav-links a.active::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:2px;background:#657EEF}
+    .page-title{text-align:center;color:#657EEF;margin:40px 0 20px;font-size:28px}
+    table{width:90%;margin:20px auto;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(101,126,239,.1)}
+    th,td{padding:16px;text-align:left;border-bottom:1px solid #d8dee4}
+    th{background:#657EEF;color:#fff;font-weight:600}
+    tr:nth-child(even){background:#f9fafb}
+    tr:hover{background:#f0f4ff}
+    td input,td select{width:100%;padding:8px 12px;border:1px solid #d8dee4;border-radius:6px;font:14px/1.4 'Inter',sans-serif}
+    td input:focus,td select:focus{outline:none;border-color:#657EEF;box-shadow:0 0 0 2px rgba(101,126,239,.2)}
+    .btn-group{display:flex;gap:8px}
+    .btn{padding:8px 16px;border-radius:6px;font:14px/1.4 'Inter',sans-serif;font-weight:500;cursor:pointer;border:none;transition:.2s}
+    .btn-save{background:#657EEF;color:#fff}.btn-save:hover{background:#7a88d1;transform:translateY(-1px)}
+    .btn-delete{background:#ff4d4f;color:#fff}.btn-delete:hover{background:#ff7875;transform:translateY(-1px)}
+    @media(max-width:768px){header{padding:16px 5%;flex-direction:column;align-items:flex-start}.nav-links{gap:16px;margin-top:16px;width:100%;justify-content:space-between}table{width:95%;font-size:14px}th,td{padding:12px 8px}.btn-group{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <!-- ========== HEADER ========== -->
+  <header>
+    <div class="logo-container">
+      <svg class="logo-img" viewBox="0 0 24 24"><path d="M12 0C5.374..." /></svg>
+      <span class="logo-text">CI/CD</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+        <li><a href="/admin-dashboard">AdminDashborad</a></li>
+
+    </ul>
+  </header>
+
+  <h2 class="page-title"> All Registered Users</h2>
+
+  <table id="usersTable">
+    <thead>
+      <tr><th>Username</th><th>Email</th><th>Role</th><th>Authority</th><th>Password</th><th>Actions</th></tr>
+    </thead>
+    <tbody><!-- filled by JS --></tbody>
+  </table>
+
+  <script>
+  /* get JWT or redirect */
+  const token = sessionStorage.getItem("token") || localStorage.getItem("token");
+  if (!token) location.replace("/login");
+  const authHdr = { "Authorization":"Bearer " + token };
+
+  /* -------- load users ---------- */
+  fetch("/api/users/all", { headers: authHdr })
+    .then(async r => {
+      if (!r.ok) {
+        const text = await r.text();
+        throw new Error(`Status ${r.status} ${text}`);
+      }
+      return r.json();
+    })
+    .then(populate)
+    .catch(err => {
+      console.error(err);
+      document
+        .querySelector("#usersTable")
+        .insertAdjacentHTML(
+          "afterend",
+          `<p style="text-align:center;color:#ff4d4f">Failed to load users. (${err.message})</p>`
+        );
+    });
+
+  /* fill table */
+  function populate(users) {
+    if (!Array.isArray(users) || users.length === 0) {
+      document.querySelector("#usersTable").insertAdjacentHTML(
+        "afterend",
+        `<p style="text-align:center;">No users found.</p>`
+      );
+      return;
+    }
+
+    const tbody = document.querySelector("#usersTable tbody");
+  users.forEach(u => {
+    tbody.insertAdjacentHTML(
+      "beforeend",
+      `<tr>
+        <td><input id="u_${u._id}" value="${u.username}"></td>
+        <td><input id="e_${u._id}" value="${u.email || ""}"></td>
+        <td>
+          <select id="r_${u._id}">
+            <option value="student"  ${u.role === "student" ? "selected" : ""}>Student</option>
+            <option value="lecturer" ${u.role === "lecturer" ? "selected" : ""}>Lecturer</option>
+            <option value="admin"    ${u.role === "admin" ? "selected"   : ""}>Admin</option>
+          </select>
+        </td>
+        <td>
+          ${u.role === 'lecturer' ? 
+            `<input type="checkbox" id="a_${u._id}" ${u.approved ? 'checked' : ''}>
+             <label for="a_${u._id}">Approved</label>` : 
+            'N/A'}
+        </td>
+        <td><input type="password" id="p_${u._id}" placeholder="New password"></td>
+        <td class="btn-group">
+          <button class="btn btn-save" onclick="save('${u._id}')">Save</button>
+          <button class="btn btn-delete" onclick="removeUser('${u._id}')">Delete</button>
+        </td>
+      </tr>`
+    );
+  });
+}
+
+  /* update user */
+function save(id) {
+  const body = {
+    username: document.getElementById(`u_${id}`).value,
+    email: document.getElementById(`e_${id}`).value,
+    role: document.getElementById(`r_${id}`).value
+  };
+  
+  // Add approval status for lecturers
+  const approvalCheckbox = document.getElementById(`a_${id}`);
+  if (approvalCheckbox) {
+    body.approved = approvalCheckbox.checked;
+  }
+
+  const pwd = document.getElementById(`p_${id}`).value.trim();
+  if (pwd) body.password = pwd;
+
+  fetch(`/api/users/edit/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...authHdr },
+    body: JSON.stringify(body)
+  })
+    .then(r => r.json())
+    .then(d => { alert(d.message || "Updated"); location.reload(); })
+    .catch(() => alert("Update failed"));
+}
+
+  /* delete user */
+  function removeUser(id) {
+    if (!confirm("Delete this user?")) return;
+    fetch(`/api/users/delete/${id}`, { method: "DELETE", headers: authHdr })
+      .then(r => r.json())
+      .then(d => { alert(d.message || "Deleted"); location.reload(); })
+      .catch(() => alert("Delete failed"));
+  }
+</script>
+
+</body>
+</html>

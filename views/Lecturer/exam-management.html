@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Exam Management · CI/CD Learning</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ───── PALETTE & RESET ───── */
+    :root {
+      --brand:   #657EEF;
+      --accent:  #00FFC3;
+      --bg:      #F5F7FB;
+      --fg:      #1F2328;
+      --muted:   #6B7280;
+      --border:  #E2E8F0;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Inter',sans-serif;
+      background:var(--bg);
+      color:var(--fg);
+      line-height:1.6;
+      padding-top:80px;
+    }
+    a { text-decoration:none; color:inherit; }
+
+    /* ───── HEADER / NAV ───── */
+    header {
+      position:fixed; top:0; left:0; width:100%;
+      background:#fff; border-bottom:1px solid var(--border);
+      box-shadow:0 2px 4px rgba(0,0,0,0.05); z-index:100;
+    }
+    .nav-container {
+      max-width:1000px; margin:0 auto;
+      display:flex; align-items:center; padding:16px;
+    }
+    .logo {
+      display:flex; align-items:center; gap:8px;
+    }
+    .logo svg { width:32px; height:32px; }
+    .logo-text { font-size:1.25rem; font-weight:600; color:var(--brand); }
+    .nav-links {
+      margin-left:auto; display:flex; gap:16px;
+    }
+    .nav-links a {
+      font-weight:500; padding:6px 8px; border-radius:4px;
+      transition:background .2s,color .2s;
+    }
+    .nav-links a:hover {
+      background:var(--brand); color:#fff;
+    }
+
+    /* ───── LAYOUT ───── */
+    .container {
+      max-width:1000px; margin:24px auto; padding:0 16px;
+    }
+    h1.section-title {
+      font-size:2rem; color:var(--brand);
+      margin-bottom:24px; text-align:center;
+    }
+
+    /* ───── FORM CARD ───── */
+    .card {
+      background:#fff; border:1px solid var(--border);
+      border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.05);
+      padding:24px; margin-bottom:32px;
+    }
+    .card h2 {
+      font-size:1.5rem; color:var(--brand); margin-bottom:16px;
+    }
+    .form-group { margin-bottom:16px; }
+    .form-group label {
+      display:block; font-weight:500; margin-bottom:6px;
+    }
+    .form-control {
+      width:100%; padding:10px 14px;
+      border:1px solid var(--border); border-radius:6px;
+      font-size:14px; font-family:inherit;
+      transition:border .2s,box-shadow .2s;
+    }
+    .form-control:focus {
+      outline:none; border-color:var(--brand);
+      box-shadow:0 0 0 3px rgba(101,126,239,0.2);
+    }
+
+    /* ───── OPTIONS ───── */
+    .options-container {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+      gap:12px;
+    }
+    .option-row {
+      display:flex; align-items:center; gap:8px;
+      background:#f9fafb; padding:10px 12px;
+      border:1px solid var(--border); border-radius:6px;
+      transition:border .2s,background .2s;
+    }
+    .option-row:hover {
+      background:#eef2ff; border-color:var(--brand);
+    }
+    .option-input { flex:1; }
+    .option-correct {
+      display:flex; align-items:center; white-space:nowrap;
+      color:var(--muted); font-size:0.9rem;
+    }
+    .option-correct input {
+      accent-color:var(--brand); margin-right:4px;
+    }
+
+    /* ───── BUTTONS ───── */
+    .btn {
+      display:inline-block; font-weight:600; cursor:pointer;
+      border:none; border-radius:999px;
+      transition:background .2s,transform .1s;
+    }
+    .btn-add {
+      background:var(--brand); color:#fff;
+      padding:8px 16px; margin-top:8px;
+    }
+    .btn-add:hover { background:#546de8; }
+    .btn-submit {
+      background:var(--accent); color:#003d30;
+      padding:12px 28px; margin-top:16px;
+    }
+    .btn-submit:hover {
+      background:#14e8ba; transform:translateY(-2px);
+    }
+
+    /* ───── QUESTIONS LIST ───── */
+    .questions-list .card {
+      padding:20px; display:flex; flex-direction:column;
+    }
+    .question-text {
+      font-size:1.1rem; font-weight:600; margin-bottom:12px;
+    }
+    .question-options {
+      list-style:none; margin-bottom:12px;
+    }
+    .question-options li {
+      padding:8px 12px; margin-bottom:8px;
+      border-radius:6px; background:#f9fafb;
+      transition:background .2s,border-left .2s;
+    }
+    .question-options li.correct {
+      background:#e6fffa; border-left:4px solid var(--accent);
+    }
+    .actions {
+      margin-top:auto; text-align:right; display:flex; gap:8px;
+    }
+    .btn-edit {
+      background:var(--brand); color:#fff; padding:8px 14px;
+    }
+    .btn-edit:hover { background:#546de8; }
+    .btn-delete {
+      background:#dc3545; color:#fff; padding:8px 14px;
+    }
+    .btn-delete:hover { background:#b22a3b; }
+
+    /* ───── EMPTY / LOADING STATES ───── */
+    .empty, .loading {
+      text-align:center; padding:24px; color:var(--muted);
+    }
+    .spinner {
+      width:36px; height:36px; margin:0 auto 12px;
+      border:4px solid var(--border);
+      border-top:4px solid var(--brand);
+      border-radius:50%; animation:spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    @media(max-width:600px){
+      .options-container { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header>
+    <div class="nav-container">
+      <div class="logo">
+       <svg class="logo-img" viewBox="0 0 24 24" fill="#657EEF" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.652.242 2.873.118 3.176.77.84 1.235 1.91 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+      </svg>
+        <span class="logo-text">CI/CD</span>
+      </div>
+      <nav class="nav-links" id="nav-links"></nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <h1 class="section-title">Exam Question Management</h1>
+
+    <!-- ADD / EDIT FORM -->
+    <div class="card" id="question-form">
+      <h2>Add / Edit Question</h2>
+      <form id="add-question-form">
+        <div class="form-group">
+          <label for="question-text">Question Text</label>
+          <textarea id="question-text" class="form-control" rows="3" required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Options</label>
+          <div class="options-container" id="options-container">
+            <div class="option-row">
+              <input type="text" class="form-control option-input" placeholder="Option text" required>
+              <div class="option-correct">
+                <input type="radio" name="correct-option" value="0" required>
+                <span>Correct</span>
+              </div>
+            </div>
+            <div class="option-row">
+              <input type="text" class="form-control option-input" placeholder="Option text" required>
+              <div class="option-correct">
+                <input type="radio" name="correct-option" value="1" required>
+                <span>Correct</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-add" id="add-option-btn">+ Add Option</button>
+        </div>
+        <button type="submit" class="btn btn-submit">Save Question</button>
+      </form>
+    </div>
+
+    <!-- LOADING STATE -->
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <p>Loading questions…</p>
+    </div>
+
+    <!-- QUESTIONS LIST -->
+    <div id="questions-list" class="questions-list"></div>
+  </div>
+
+  <script>
+    // ───── AUTH & NAV ─────
+    function parseJwt(token) {
+      try {
+        const b = token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+        return JSON.parse(
+          decodeURIComponent(
+            atob(b).split('').map(c =>
+              '%' + ('00'+c.charCodeAt(0).toString(16)).slice(-2)
+            ).join('')
+          )
+        );
+      } catch { return null; }
+    }
+    function logout() {
+      sessionStorage.removeItem('token');
+      window.location.href = '/login';
+    }
+    function updateNavbar(user) {
+      const nav = document.getElementById('nav-links');
+      nav.innerHTML = `
+        <a href="/">Home</a>
+        <a href="/video/courses">Courses</a>
+        <a href="/LecturerProfile">Profile</a>
+        <a href="/chat">Chat</a>
+        <a href="#" onclick="logout()">Logout</a>
+      `;
+    }
+
+    // ───── FORM LOGIC ─────
+    let optionCount = 2;
+    function addOptionRow() {
+      const container = document.getElementById('options-container');
+      const div = document.createElement('div');
+      div.className = 'option-row';
+      div.innerHTML = `
+        <input type="text" class="form-control option-input" placeholder="Option text" required>
+        <div class="option-correct">
+          <input type="radio" name="correct-option" value="${optionCount}" required>
+          <span>Correct</span>
+        </div>`;
+      container.appendChild(div);
+      optionCount++;
+    }
+
+    async function saveQuestion(e) {
+      e.preventDefault();
+      const text = document.getElementById('question-text').value.trim();
+      const rows = document.querySelectorAll('.option-row');
+      const radios = document.getElementsByName('correct-option');
+      let correct = -1;
+      radios.forEach(r => { if(r.checked) correct = +r.value; });
+      if(correct < 0) { alert('Select correct answer'); return; }
+
+      const opts = Array.from(rows).map((row,i) => ({
+        text: row.querySelector('.option-input').value.trim(),
+        isCorrect: i === correct
+      }));
+
+      try {
+        const res = await fetch('/api/exam/questions', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ text, options: opts })
+        });
+        if(!res.ok) {
+          const err=await res.json(); throw new Error(err.message);
+        }
+        // reset
+        document.getElementById('add-question-form').reset();
+        document.getElementById('options-container').innerHTML = `
+          <div class="option-row">
+            <input type="text" class="form-control option-input" placeholder="Option text" required>
+            <div class="option-correct">
+              <input type="radio" name="correct-option" value="0" required><span>Correct</span>
+            </div>
+          </div>
+          <div class="option-row">
+            <input type="text" class="form-control option-input" placeholder="Option text" required>
+            <div class="option-correct">
+              <input type="radio" name="correct-option" value="1" required><span>Correct</span>
+            </div>
+          </div>`;
+        optionCount = 2;
+        loadQuestions();
+      } catch(err) {
+        alert(err.message);
+      }
+    }
+
+    // ───── LIST / EDIT / DELETE ─────
+    async function loadQuestions() {
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('questions-list').innerHTML = '';
+      try {
+        const res = await fetch('/api/exam/questions');
+        document.getElementById('loading').style.display = 'none';
+        if(!res.ok) throw await res.json();
+        const qs = await res.json();
+        if(qs.length === 0) {
+          document.getElementById('questions-list').innerHTML = 
+            `<div class="empty">No questions yet.</div>`;
+        } else {
+          renderQuestions(qs);
+        }
+      } catch(err) {
+        document.getElementById('loading').style.display = 'none';
+        alert(err.message||'Failed to load');
+      }
+    }
+
+    function renderQuestions(qs) {
+      const list = document.getElementById('questions-list');
+      qs.forEach(q => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        let opts = '';
+        q.options.forEach(o => {
+          opts += `<li class="question-options ${o.isCorrect?'correct':''}">
+                     ${o.text}
+                   </li>`;
+        });
+        card.innerHTML = `
+          <div class="question-text">${q.text}</div>
+          <ul class="question-options">${opts}</ul>
+          <div class="actions">
+            <button class="btn btn-edit" onclick="editQuestion('${q._id}')">Edit</button>
+            <button class="btn btn-delete" onclick="deleteQuestion('${q._id}')">Delete</button>
+          </div>`;
+        list.appendChild(card);
+      });
+    }
+
+    async function deleteQuestion(id) {
+      if(!confirm('Delete this question?')) return;
+      const res = await fetch(`/api/exam/questions/${id}`, { method:'DELETE' });
+      if(!res.ok) { alert((await res.json()).message); return; }
+      loadQuestions();
+    }
+
+    async function editQuestion(id) {
+      const res = await fetch(`/api/exam/questions/${id}`);
+      if(!res.ok) { alert((await res.json()).message); return; }
+      const q = await res.json();
+      document.getElementById('question-text').value = q.text;
+      const oc = document.getElementById('options-container');
+      oc.innerHTML = '';
+      q.options.forEach((o,i) => {
+        const row = document.createElement('div');
+        row.className = 'option-row';
+        row.innerHTML = `
+          <input type="text" class="form-control option-input" value="${o.text}" required>
+          <div class="option-correct">
+            <input type="radio" name="correct-option" value="${i}" ${o.isCorrect?'checked':''} required>
+            <span>Correct</span>
+          </div>`;
+        oc.appendChild(row);
+      });
+      optionCount = q.options.length;
+      document.getElementById('question-form').scrollIntoView({behavior:'smooth'});
+    }
+
+    // ───── BOOTSTRAP ─────
+    window.onload = () => {
+      const token = sessionStorage.getItem('token');
+      if(!token) return window.location.href='/login';
+      const user = parseJwt(token);
+      if(!user || !['lecturer','admin'].includes(user.role)) return window.location.href='/';
+      updateNavbar(user);
+      document.getElementById('add-option-btn').onclick = addOptionRow;
+      document.getElementById('add-question-form').onsubmit = saveQuestion;
+      loadQuestions();
+    };
+  </script>
+</body>
+</html>

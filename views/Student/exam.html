@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Exam · CI/CD Learning</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+  /* ───── PALETTE ───── */
+  :root {
+    --brand:       #657EEF;
+    --accent:      #00FFC3;
+    --border:      #65EFBC;
+    --bg:          #f5f7fb;
+    --txt:         #1f2328;
+  }
+
+  /* ───── RESET ───── */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--txt);
+    line-height: 1.6;
+    padding: 0 16px 60px;
+  }
+
+  /* ───── NAVBAR ───── */
+  header {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    background: #fff;
+    border-bottom: 2px solid var(--border);
+    z-index: 20;
+  }
+  .nav-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-img {
+    width: 32px; height: 32px;
+  }
+  .logo-text {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--brand);
+  }
+  .nav-links {
+    list-style: none;
+    margin-left: auto;
+    display: flex;
+    gap: 20px;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--txt);
+    font-weight: 500;
+    position: relative;
+    padding: 4px 0;
+  }
+  .nav-links a:hover,
+  .nav-links .active {
+    color: var(--brand);
+  }
+  .nav-links .active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--brand);
+  }
+/* ─── Certificate Card ─── */
+.certificate-card {
+  background: #e6fffa;                      /* pale mint */
+  border: 2px solid var(--accent);          /* bright mint border */
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 24px;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(0,255,195,0.2);
+}
+.certificate-card h2 {
+  color: #0b5345;                           /* dark teal */
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+.certificate-text {
+  color: #0f4f3f;                           /* slightly lighter */
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+.certificate-button {
+  display: inline-block;
+  background: linear-gradient(135deg, #00ffc3 0%, #14e8ba 100%);
+  color: #003d30;
+  padding: 12px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 999px;                     /* pill shape */
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(0,255,195,0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.certificate-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,255,195,0.4);
+}
+.certificate-button:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 4px 12px rgba(0,255,195,0.2);
+}
+
+  /* ───── MAIN WRAP ───── */
+  .main-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    animation: fadeIn .6s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: translateY(0) } }
+
+  /* ───── INFO BANNER ───── */
+  .info-banner {
+    background: #e8f4fc;
+    border-left: 6px solid var(--brand);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 28px 0 18px;
+  }
+  .attempt { font-weight: 600; color: var(--brand) }
+
+  /* ───── PROGRESS BAR ───── */
+  #progressWrap {
+    height: 10px; background: #e2e8f0;
+    border-radius: 8px; overflow: hidden; margin: 10px 0 24px;
+  }
+  #progressBar {
+    height:100%; width:0%;
+    background: linear-gradient(90deg, var(--brand), var(--accent));
+    transition: width .3s ease;
+  }
+
+  /* ───── QUESTIONS ───── */
+  .question {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 26px 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.06);
+  }
+  .question-text { font-weight:600; font-size:18px; margin-bottom:18px }
+  .options { display:flex; flex-direction:column; gap:10px }
+  .option {
+    display:flex; align-items:center; gap:10px;
+    border:1px solid #dfe6ef; border-radius:8px;
+    padding:10px 14px; cursor:pointer;
+    transition: background .25s, border .25s;
+  }
+  .option:hover { background:#f0f8ff }
+  .option input { accent-color: var(--brand); transform: scale(1.2) }
+  .option.selected {
+    background: #eef2ff;
+    border-color: var(--brand);
+  }
+  .option.selected span { font-weight:600; color:var(--brand) }
+
+  /* ───── BUTTONS ───── */
+  .btn {
+    display:block;
+    width:100%; max-width:260px;
+    margin:32px auto 0;
+    padding:14px;
+    font-size:17px;
+    font-weight:600;
+    color:#fff;
+    background:var(--brand);
+    border:none;
+    border-radius:999px;
+    cursor:pointer;
+    transition: background .25s, transform .2s;
+  }
+  .btn:hover { background:#546de8 }
+  .btn:disabled { background:#a3b1f7; cursor:not-allowed }
+
+  /* ───── MESSAGES ───── */
+  #message {
+    margin-top:28px; text-align:center;
+    border-radius:12px; padding:18px;
+    display:none;
+  }
+  .success { background:#d4edda; color:#155724; border-left:6px solid #28a745 }
+  .error   { background:#f8d7da; color:#721c24; border-left:6px solid #dc3545 }
+  .warning { background:#fff3cd; color:#856404; border-left:6px solid #ffc107 }
+
+  /* ───── CERTIFICATE ───── */
+  .certificate-msg {
+    margin-top:24px; padding:22px;
+    border:2px dashed var(--accent);
+    border-radius:12px; background:#e6fffa; color:#0b5345;
+  }
+  .certificate-link {
+    display:inline-block;
+    margin-top:14px;
+    padding:10px 18px;
+    background:var(--accent);
+    color:#003d30;
+    text-decoration:none;
+    border-radius:8px;
+    font-weight:600;
+    transition: background .25s;
+  }
+  .certificate-link:hover { background:#14e8ba }
+
+  /* ───── MOBILE ───── */
+  @media(max-width:540px){
+    .question { padding:20px }
+    .question-text { font-size:16px }
+  }
+  </style>
+</head>
+<body>
+  <!-- ───── NAVBAR ───── -->
+  <header>
+    <div class="nav-container">
+      <div class="logo-container">
+        <svg class="logo-img" viewBox="0 0 24 24" fill="var(--brand)" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.652.242 2.873.118 3.176.77.84 1.235 1.91 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+        </svg>
+        <span class="logo-text">CI/CD</span>
+      </div>
+      <ul class="nav-links" id="nav-links"></ul>
+    </div>
+  </header>
+
+  <div class="main-wrap">
+        <!-- ───── MESSAGE BOX ───── -->
+    <div id="message"></div>
+
+    <!-- ───── INFO BANNER ───── -->
+    <div id="exam-info" class="info-banner">Loading exam information…</div>
+
+    <!-- ───── EMAIL INPUT ───── -->
+    <div class="info-banner" style="background:#f3fffd;border-left-color:var(--accent)">
+      <label for="student-email" style="font-weight:600;margin-bottom:6px;display:block">Your Email Address</label>
+      <input type="email" id="student-email" placeholder="name@example.com" required
+             style="width:100%;padding:11px 14px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px">
+    </div>
+        <!-- Add this button before the submit button -->
+<button id="check-cert-btn" class="btn" style="background: var(--accent); color: #003d30; margin-bottom: 16px;">Check Certificate Status</button>
+
+    <!-- ───── PROGRESS BAR ───── -->
+    <div id="progressWrap"><div id="progressBar"></div></div>
+
+    <!-- ───── QUESTIONS ───── -->
+    <div id="exam-container">
+      <p style="text-align:center;color:#7f8c8d;font-style:italic">Please wait, loading…</p>
+    </div>
+
+    <!-- ───── SUBMIT BUTTON ───── -->
+    <button id="submit-btn" class="btn" disabled>Submit Exam</button>
+
+  </div>
+
+  <script>
+    /* ---------- HELPERS ---------- */
+    function parseJwt(t){
+      try{
+        const b = t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+        return JSON.parse(decodeURIComponent(atob(b).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+      }catch{return null;}
+    }
+    function logout(){ sessionStorage.clear(); location.href='/login'; }
+
+    /* ---------- NAVBAR ---------- */
+    const token = sessionStorage.getItem('token');
+    if(!token) { location.href='/login'; }
+    const user  = parseJwt(token)||{};
+    const nav   = document.getElementById('nav-links');
+    nav.innerHTML =
+      (user.role==='admin'   ? `<li><a href="/admin-dashboard">Admin Dashboard</a></li>` :
+       user.role==='lecturer'? `<li><a href="/">Home</a></li><li><a href="/video/courses">Courses</a></li><li><a href="/LecturerProfile">Profile</a></li>` :
+                               `<li><a href="/">Home</a></li><li><a href="/video/courses">Courses</a></li><li><a href="/StudentProfile">Profile</a></li>`
+      )
+      + `<li><a href="#" onclick="logout()">Logout</a></li>`;
+
+    /* ---------- EXAM LOGIC ---------- */
+    const params = new URLSearchParams(location.search);
+    const studentId = params.get('studentId') || user._id;
+    const username = params.get('username') || user.username || 'Student';
+    const examC  = document.getElementById('exam-container');
+    const infoB  = document.getElementById('exam-info');
+    const submit = document.getElementById('submit-btn');
+    const message= document.getElementById('message');
+    const prog   = document.getElementById('progressBar');
+    let questions=[];
+
+    document.addEventListener('DOMContentLoaded', loadExam);
+    // Add this after the DOMContentLoaded event listener
+document.getElementById('check-cert-btn').addEventListener('click', checkCertificateStatus);
+
+async function checkCertificateStatus() {
+  const email = document.getElementById('student-email').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showMsg('Please enter a valid email', 'error');
+    return;
+  }
+
+  showMsg('Checking certificate status...', 'warning');
+
+  try {
+    const alreadyPassed = await checkPassedStatus(email);
+
+    if (alreadyPassed) {
+      // 1. hide questions + controls
+      document.getElementById('exam-container').innerHTML = '';
+      document.getElementById('progressWrap').style.display = 'none';
+      document.getElementById('submit-btn').style.display     = 'none';
+
+      // 2. hide the “Check Certificate Status” button itself
+      document.getElementById('check-cert-btn').style.display = 'none';
+
+      // 3. render your success block
+      const html = `
+    <div class="certificate-card">
+      <h2>🎉 You’ve already passed!</h2>
+      <p class="certificate-text">
+        Congratulations on mastering the CI/CD modules. Your certificate is ready.
+      </p>
+      <a
+        href="/certificate?name=${encodeURIComponent(username)}&date=${encodeURIComponent(new Date().toLocaleDateString())}"
+        class="certificate-button"
+      >
+        Download Certificate
+      </a>
+    </div>
+  `;
+  document.getElementById('check-cert-btn').insertAdjacentHTML('afterend', html);
+  showMsg('', '');
+
+    } else {
+      showMsg("You haven't passed the exam yet. Please complete the exam to get your certificate.", 'warning');
+    }
+  } catch (err) {
+    showMsg('Error checking certificate status: ' + err.message, 'error');
+  }
+}
+
+    submit.addEventListener('click', sendExam);
+
+    async function loadExam(){
+      showMsg('Loading your exam…','warning');
+      try{
+        const res = await fetch(`/api/exam?studentId=${studentId}`);
+        const data= await res.json();
+        if(!res.ok) throw new Error(data.message||'Failed to load exam');
+
+        questions = data.questions;
+        infoB.innerHTML=`<span class="attempt">Attempt ${data.attemptNumber} / 3</span> · Total Questions: <strong>${data.totalQuestions}</strong>`;
+        renderQuestions();
+        submit.disabled=false;
+        showMsg('Exam loaded – good luck!','success',1500);
+      }catch(err){
+        examC.innerHTML=`<div class="error" style="padding:18px;border-radius:8px">${err.message}</div>`;
+        submit.disabled=true; showMsg(err.message,'error');
+      }
+    }
+
+    function renderQuestions(){
+      examC.innerHTML='';
+      questions.forEach((q,idx)=>{
+        const div=document.createElement('div');
+        div.className='question';
+        div.innerHTML=`<div class="question-text">${idx+1}. ${q.text}</div><div class="options"></div>`;
+        q.options.forEach((opt,i)=>{
+          div.querySelector('.options').insertAdjacentHTML('beforeend',`
+            <label class="option">
+              <input type="radio" name="q-${q._id}" value="${i}">
+              <span>${opt.text}</span>
+            </label>`);
+        });
+        examC.appendChild(div);
+      });
+      examC.addEventListener('change',e=>{
+        if(e.target.type==='radio'){
+          document.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));
+          e.target.closest('.option').classList.add('selected');
+          updateProgress();
+        }
+      });
+    }
+
+    function updateProgress(){
+      const answered=[...document.querySelectorAll('.options')]
+        .filter(opts=>opts.querySelector('input:checked')).length;
+      prog.style.width=`${(answered/questions.length)*100}%`;
+    }
+
+
+    async function checkPassedStatus(email) {
+  try {
+    const res = await fetch(`/api/exam/status?email=${encodeURIComponent(email)}`);
+    if (!res.ok) throw new Error('Failed to check status');
+    const data = await res.json();
+    return data.passed; // true or false
+  } catch (e) {
+    console.error(e);
+    return false; // fallback to false if error
+  }
+}
+
+
+    async function sendExam(){
+      const email = document.getElementById('student-email').value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        showMsg('Please enter a valid email','error');return;
+      }
+      const alreadyPassed = await checkPassedStatus(email);
+
+  if (alreadyPassed) {
+    const html = `
+      <h2>🎉 You have already passed!</h2>
+      <div class="certificate-msg">
+        Download your certificate <a href="certificate?name=${username}&date=${new Date().toLocaleDateString()}">here</a>.
+      </div>
+    `;
+    examC.innerHTML = '';
+    showMsg(html, 'success');
+    return;
+  }
+      const answers=questions.map(q=>{
+        const sel=document.querySelector(`input[name="q-${q._id}"]:checked`);
+        return{question:q._id,selectedOption:sel?+sel.value:null};
+      });
+      if(answers.some(a=>a.selectedOption===null)){
+        showMsg('Please answer all questions','error');return;
+      }
+      submit.disabled=true;showMsg('Submitting…','warning');
+      try{
+        const res=await fetch('/api/exam/submit',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({userEmail:email,studentId,answers})
+        });
+        const out=await res.json();
+        if(!res.ok) throw new Error(out.message||'Submit failed');
+
+        let html=`<h2>${out.passed?'🎉 Congratulations!':'Results'}</h2>
+                  <p><strong>Score:</strong> ${out.score.toFixed(2)}%</p>
+                  <p><strong>Correct:</strong> ${out.correctAnswers}/${out.totalQuestions}</p>
+                  <p><strong>Attempt:</strong> ${out.attemptNumber}/3</p>`;
+        if(out.passed){
+          html+=`<div class="certificate-msg">
+                   You passed! <a  href="certificate?name=${username}&date=${new Date().toLocaleDateString()}"
+">Download certificate</a>
+                 </div>`;
+        } else if(out.attemptNumber<3){
+          html+=`<button class="btn" onclick="location.reload()">Try Again</button>`;
+        } else {
+          html+=`<p>No attempts left – please contact support.</p>`;
+        }
+        examC.innerHTML=''; showMsg(html,out.passed?'success':'warning');
+      }catch(err){
+        showMsg(err.message,'error'); submit.disabled=false;
+      }
+    }
+
+    function showMsg(html,type='info',t=0){
+      message.innerHTML=html;
+      message.style.display='block';
+      message.className= type==='info'?'' : type;
+      if(t) setTimeout(()=>message.style.display='none',t);
+    }
+  </script>
+</body>
+</html>
